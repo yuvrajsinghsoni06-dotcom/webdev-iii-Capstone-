@@ -5,7 +5,10 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { getDbStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { UPLOADS_DIR } from './middleware/upload.js';
 import authRoutes from './routes/auth.routes.js';
+import bookmarkRoutes from './routes/bookmark.routes.js';
+import resourceRoutes from './routes/resource.routes.js';
 import roomRoutes from './routes/room.routes.js';
 
 const app = express();
@@ -29,8 +32,20 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.use(
+  '/uploads',
+  express.static(UPLOADS_DIR, {
+    setHeaders(res) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Disposition', 'attachment');
+    },
+  })
+);
+
 app.use('/api/auth', authRoutes);
 app.use('/api/rooms', roomRoutes);
+app.use('/api', resourceRoutes);
+app.use('/api/me', bookmarkRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
