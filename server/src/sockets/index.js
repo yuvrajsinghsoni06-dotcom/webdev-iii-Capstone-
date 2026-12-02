@@ -12,6 +12,7 @@ import {
   removeSocketFromAllRooms,
 } from './presence.js';
 import { registerChatHandlers } from './chat.js';
+import { getRoomTimerStatePayload, registerTimerHandlers } from './timer.js';
 
 function extractSocketToken(socket) {
   const authToken = socket.handshake.auth?.token;
@@ -59,6 +60,7 @@ export function initSocketServer(httpServer) {
   io.on('connection', (socket) => {
     const user = socket.data.user;
     registerChatHandlers(io, socket);
+    registerTimerHandlers(io, socket);
 
     socket.on('room:join', async (payload, ack) => {
       const respond = typeof ack === 'function' ? ack : () => {};
@@ -95,7 +97,10 @@ export function initSocketServer(httpServer) {
           io.to(roomId).emit('presence:update', { roomId, onlineUsers });
         }
 
-        return respond({ ok: true, roomId, onlineUsers });
+        const timerState = await getRoomTimerStatePayload(roomId);
+        socket.emit('timer:state', timerState);
+
+        return respond({ ok: true, roomId, onlineUsers, timerState });
       } catch {
         return respond({
           ok: false,

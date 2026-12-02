@@ -3,14 +3,16 @@ import app from './app.js';
 import { env } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { initSocketServer } from './sockets/index.js';
+import { rebuildTimerTimeouts } from './sockets/timer.js';
 
 const server = http.createServer(app);
-initSocketServer(server);
+const io = initSocketServer(server);
 
 async function start() {
   try {
     await connectDB(env.MONGODB_URI);
     console.log('Connected to MongoDB');
+    await rebuildTimerTimeouts(io);
   } catch (err) {
     console.error('MongoDB connection failed:', err.message);
     if (env.NODE_ENV === 'production') {
