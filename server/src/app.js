@@ -1,9 +1,12 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { getDbStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/auth.routes.js';
+import roomRoutes from './routes/room.routes.js';
 
 const app = express();
 
@@ -15,6 +18,7 @@ app.use(
   })
 );
 app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -24,6 +28,9 @@ app.get('/api/health', (req, res) => {
     db: getDbStatus(),
   });
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/rooms', roomRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
