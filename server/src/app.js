@@ -10,6 +10,7 @@ import authRoutes from './routes/auth.routes.js';
 import bookmarkRoutes from './routes/bookmark.routes.js';
 import resourceRoutes from './routes/resource.routes.js';
 import roomRoutes from './routes/room.routes.js';
+import searchRoutes from './routes/search.routes.js';
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.use(
 app.use('/api/auth', authRoutes);
 app.use('/api/rooms', roomRoutes);
 app.use('/api', resourceRoutes);
+app.use('/api', searchRoutes);
 app.use('/api/me', bookmarkRoutes);
 
 app.use(notFoundHandler);

@@ -17,7 +17,7 @@ async function safeUnlink(filename) {
   }
 }
 
-async function attachUserFlags(resources, userId) {
+export async function attachUserFlags(resources, userId) {
   if (resources.length === 0) return [];
   const ids = resources.map((r) => r._id);
   const [votes, bookmarks] = await Promise.all([
