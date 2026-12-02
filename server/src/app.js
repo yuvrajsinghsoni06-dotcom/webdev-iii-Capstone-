@@ -8,6 +8,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { UPLOADS_DIR } from './middleware/upload.js';
 import authRoutes from './routes/auth.routes.js';
 import bookmarkRoutes from './routes/bookmark.routes.js';
+import messageRoutes from './routes/message.routes.js';
 import resourceRoutes from './routes/resource.routes.js';
 import roomRoutes from './routes/room.routes.js';
 import searchRoutes from './routes/search.routes.js';
@@ -46,6 +47,7 @@ app.use(
 app.use('/api/auth', authRoutes);
 app.use('/api/rooms', roomRoutes);
 app.use('/api', resourceRoutes);
+app.use('/api', messageRoutes);
 app.use('/api', searchRoutes);
 app.use('/api/me', bookmarkRoutes);
 

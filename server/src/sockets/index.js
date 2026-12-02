@@ -11,6 +11,7 @@ import {
   removePresence,
   removeSocketFromAllRooms,
 } from './presence.js';
+import { registerChatHandlers } from './chat.js';
 
 function extractSocketToken(socket) {
   const authToken = socket.handshake.auth?.token;
@@ -57,6 +58,7 @@ export function initSocketServer(httpServer) {
 
   io.on('connection', (socket) => {
     const user = socket.data.user;
+    registerChatHandlers(io, socket);
 
     socket.on('room:join', async (payload, ack) => {
       const respond = typeof ack === 'function' ? ack : () => {};
