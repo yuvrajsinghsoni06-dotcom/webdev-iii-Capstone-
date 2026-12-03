@@ -1,7 +1,16 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { Bookmark } from '../models/Bookmark.js';
+import { Message } from '../models/Message.js';
+import { Resource } from '../models/Resource.js';
 import { Room } from '../models/Room.js';
+import { TimerState } from '../models/TimerState.js';
+import { Vote } from '../models/Vote.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { getMemberRole } from '../middleware/roomAuth.js';
+import { UPLOADS_DIR } from '../middleware/upload.js';
+import { clearRoomTimeout } from '../sockets/timer.js';
 
 function serializeRoom(room, userId) {
   const obj = typeof room.toJSON === 'function' ? room.toJSON() : { ...room };
@@ -181,7 +190,27 @@ export async function updateRoom(req, res, next) {
 
 export async function deleteRoom(req, res, next) {
   try {
-    await req.room.deleteOne();
+    const roomId = req.room._id;
+    clearRoomTimeout(roomId);
+
+    const resources = await Resource.find({ room: roomId }).select('_id fileMeta.filename');
+    const resourceIds = resources.map((r) => r._id);
+
+    await Promise.all(
+      resources
+        .filter((r) => r.fileMeta?.filename)
+        .map((r) => fs.unlink(path.join(UPLOADS_DIR, path.basename(r.fileMeta.filename))).catch(() => {}))
+    );
+
+    await Promise.all([
+      Vote.deleteMany({ resource: { $in: resourceIds } }),
+      Bookmark.deleteMany({ resource: { $in: resourceIds } }),
+      Resource.deleteMany({ room: roomId }),
+      Message.deleteMany({ room: roomId }),
+      TimerState.deleteMany({ room: roomId }),
+      req.room.deleteOne(),
+    ]);
+
     return res.status(204).send();
   } catch (err) {
     return next(err);

@@ -17,12 +17,32 @@ export function notFoundHandler(req, res) {
 }
 
 export function errorHandler(err, req, res, _next) {
-  const statusCode = err.statusCode || 500;
-  const code = err.code || (statusCode === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
-  const message =
-    statusCode === 500 && process.env.NODE_ENV === 'production'
-      ? 'An unexpected error occurred'
-      : err.message || 'An unexpected error occurred';
+  let statusCode = err.statusCode || 500;
+  let code = err.code || (statusCode === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
+  let message = err.message || 'An unexpected error occurred';
+  let details = err.details;
+
+  if (err.type === 'entity.parse.failed') {
+    statusCode = 400;
+    code = 'INVALID_JSON';
+    message = 'Malformed JSON request body';
+  } else if (err.name === 'CastError') {
+    statusCode = 400;
+    code = 'INVALID_ID';
+    message = 'Invalid resource identifier';
+  } else if (err.name === 'ValidationError') {
+    statusCode = 400;
+    code = 'VALIDATION_ERROR';
+    message = 'Validation failed';
+  } else if (err.code === 11000) {
+    statusCode = 409;
+    code = 'CONFLICT';
+    message = 'Duplicate resource conflict';
+  }
+
+  if (statusCode === 500 && process.env.NODE_ENV === 'production') {
+    message = 'An unexpected error occurred';
+  }
 
   const payload = {
     error: {
@@ -31,8 +51,8 @@ export function errorHandler(err, req, res, _next) {
     },
   };
 
-  if (err.details) {
-    payload.error.details = err.details;
+  if (details) {
+    payload.error.details = details;
   }
 
   if (statusCode === 500 && process.env.NODE_ENV !== 'test') {

@@ -33,7 +33,7 @@ export function clearAllTimerTimeouts() {
   activeTimeouts.clear();
 }
 
-function clearRoomTimeout(roomId) {
+export function clearRoomTimeout(roomId) {
   const rid = String(roomId);
   const existing = activeTimeouts.get(rid);
   if (existing) {

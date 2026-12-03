@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { getDbStatus } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { apiRateLimiter } from './middleware/rateLimit.js';
 import { UPLOADS_DIR } from './middleware/upload.js';
 import authRoutes from './routes/auth.routes.js';
 import bookmarkRoutes from './routes/bookmark.routes.js';
@@ -15,6 +16,7 @@ import searchRoutes from './routes/search.routes.js';
 
 const app = express();
 
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(
   cors({
@@ -24,6 +26,7 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
+app.use('/api', apiRateLimiter);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({

@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import App from './App.jsx';
 
 describe('App', () => {
-  it('renders StudyHub heading', () => {
+  it('renders loading session state initially', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /studyhub/i })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/loading session/i);
   });
 });
