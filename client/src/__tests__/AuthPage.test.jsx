@@ -60,9 +60,12 @@ describe('AuthPage', () => {
       </QueryClientProvider>
     );
 
-    expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
+    expect(await screen.findByLabelText(/full name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith('/auth/refresh');
+    });
   });
 });

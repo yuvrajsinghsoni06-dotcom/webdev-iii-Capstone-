@@ -199,7 +199,9 @@ export async function deleteRoom(req, res, next) {
     await Promise.all(
       resources
         .filter((r) => r.fileMeta?.filename)
-        .map((r) => fs.unlink(path.join(UPLOADS_DIR, path.basename(r.fileMeta.filename))).catch(() => {}))
+        .map((r) =>
+          fs.unlink(path.join(UPLOADS_DIR, path.basename(r.fileMeta.filename))).catch(() => {})
+        )
     );
 
     await Promise.all([
